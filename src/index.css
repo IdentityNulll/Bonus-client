@@ -1,0 +1,2 @@
+/* The design system lives in ./shared (vendored so this repo builds standalone). */
+@import './shared/styles/theme.css';

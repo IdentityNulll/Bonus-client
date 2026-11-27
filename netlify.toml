@@ -1,0 +1,24 @@
+# Netlify build settings for the customer portal.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: /check (the public warranty lookup) must survive a direct
+# visit or refresh, so every path is served by index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Set VITE_API_URL in the Netlify UI (Site configuration -> Environment variables)
+# to the deployed API, e.g. https://api.example.uz/api

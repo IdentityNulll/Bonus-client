@@ -1,0 +1,305 @@
+@import 'tailwindcss';
+
+/* Class-based dark mode (toggled from the header) instead of the OS-only default. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter var', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-brand-50: oklch(0.971 0.014 254);
+  --color-brand-100: oklch(0.94 0.033 255);
+  --color-brand-200: oklch(0.885 0.062 255);
+  --color-brand-300: oklch(0.809 0.105 252);
+  --color-brand-400: oklch(0.707 0.165 254);
+  --color-brand-500: oklch(0.623 0.214 259);
+  --color-brand-600: oklch(0.546 0.245 262);
+  --color-brand-700: oklch(0.488 0.243 264);
+  --color-brand-800: oklch(0.424 0.199 265);
+  --color-brand-900: oklch(0.379 0.146 265);
+
+  --color-ink-50: oklch(0.985 0.002 250);
+  --color-ink-100: oklch(0.967 0.003 250);
+  --color-ink-200: oklch(0.925 0.005 250);
+  --color-ink-300: oklch(0.869 0.007 250);
+  --color-ink-400: oklch(0.704 0.012 250);
+  --color-ink-500: oklch(0.556 0.015 250);
+  --color-ink-600: oklch(0.44 0.016 250);
+  --color-ink-700: oklch(0.364 0.016 252);
+  --color-ink-800: oklch(0.262 0.016 254);
+  --color-ink-900: oklch(0.196 0.016 256);
+  --color-ink-950: oklch(0.145 0.015 258);
+
+  --radius-xl2: 1.125rem;
+  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -8px rgb(16 24 40 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(16 24 40 / 0.05), 0 18px 40px -12px rgb(16 24 40 / 0.22);
+
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@layer base {
+  /*
+   * Tells the browser which palette to use for everything it draws itself:
+   * select dropdown panels, the date picker, scrollbars, spin buttons.
+   * Without this, native widgets stay light while the app is dark.
+   */
+  :root {
+    color-scheme: light;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-ink-50 text-ink-900 font-sans antialiased;
+    @apply dark:bg-ink-950 dark:text-ink-100;
+  }
+
+  /* Dotted ambient background for the whole app. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(circle at 15% 0%, oklch(0.623 0.214 259 / 0.09), transparent 42%),
+      radial-gradient(circle at 92% 8%, oklch(0.72 0.17 300 / 0.08), transparent 38%);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-300) transparent;
+  }
+
+  .dark * {
+    scrollbar-color: var(--color-ink-700) transparent;
+  }
+
+  ::selection {
+    background: var(--color-brand-500);
+    color: white;
+  }
+
+  /* ---------------------------------------------------------------------
+   * Native control resets. Everything the browser would otherwise draw in
+   * its own style gets an explicit, theme-aware look.
+   * ------------------------------------------------------------------- */
+
+  /* Dropdown panel contents — Chrome follows color-scheme, Firefox needs this. */
+  select option,
+  select optgroup {
+    background-color: #fff;
+    color: var(--color-ink-900);
+  }
+
+  .dark select option,
+  .dark select optgroup {
+    background-color: var(--color-ink-900);
+    color: var(--color-ink-100);
+  }
+
+  /* Date picker icon: tinted instead of the default black glyph. */
+  input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.15s;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+
+  .dark input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+
+  input[type='date']::-webkit-datetime-edit,
+  input[type='date']::-webkit-datetime-edit-fields-wrapper {
+    color: inherit;
+    padding: 0;
+  }
+
+  /* Number spin buttons are unstyleable — drop them, typing still works. */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  /* Chrome's yellow autofill fill, replaced with the field's own background. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink-900);
+    -webkit-box-shadow: 0 0 0 100vw #fff inset;
+    caret-color: var(--color-ink-900);
+    transition: background-color 9999s;
+  }
+
+  .dark input:-webkit-autofill,
+  .dark input:-webkit-autofill:hover,
+  .dark input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink-100);
+    -webkit-box-shadow: 0 0 0 100vw var(--color-ink-900) inset;
+    caret-color: var(--color-ink-100);
+  }
+
+  /* One focus ring for everything that doesn't define its own. */
+  :where(a, button, select, input, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+
+  /* Webkit scrollbars (scrollbar-width above only covers Firefox). */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-ink-300);
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-ink-400);
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background-color: var(--color-ink-700);
+  }
+
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-ink-600);
+  }
+
+  /* Textarea drag handle follows color-scheme; keep the corner clean. */
+  textarea {
+    resize: vertical;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl2 border border-ink-200/80 bg-white shadow-soft;
+    @apply dark:border-white/8 dark:bg-ink-900/70 dark:backdrop-blur-xl;
+  }
+
+  .label {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-ink-500 dark:text-ink-400;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-ink-200 bg-white px-3.5 py-2.5 text-sm text-ink-900 outline-none transition;
+    @apply placeholder:text-ink-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/12;
+    @apply dark:border-white/10 dark:bg-white/[0.03] dark:text-ink-100 dark:focus:border-brand-400;
+  }
+
+  .field-error {
+    @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/15 dark:border-rose-500/60;
+  }
+
+  .skeleton {
+    @apply rounded-lg bg-linear-to-r from-ink-200/70 via-ink-100 to-ink-200/70 bg-[length:200%_100%];
+    animation: var(--animate-shimmer);
+    @apply dark:from-white/5 dark:via-white/10 dark:to-white/5;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Print: used for the warranty card the shop hands to the customer.
+ * The modal renders in a portal outside #root, so hiding #root leaves just
+ * the card on the page.
+ * ------------------------------------------------------------------------- */
+@media print {
+  #root {
+    display: none !important;
+  }
+
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  body,
+  body::before {
+    background: #fff !important;
+  }
+
+  [role='dialog'] {
+    position: static !important;
+    max-width: none !important;
+    width: auto !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    --tw-ring-shadow: none !important;
+  }
+
+  [role='dialog'] > div {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .print-area {
+    color: #000 !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+}
+
+/* Native disclosure triangle on <details> — replaced by our own icons. */
+@layer base {
+  summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::marker {
+    content: '';
+  }
+}
