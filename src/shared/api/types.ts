@@ -1,3 +1,62 @@
+export interface FilialRef {
+  _id: string;
+  name: string;
+  code: string;
+}
+
+export interface Filial extends FilialRef {
+  address: string;
+  phone: string;
+  isActive: boolean;
+  openedAt: string | null;
+  notes: string;
+  createdAt: string;
+  /** Added by the list endpoint. */
+  staffCount?: number;
+  purchaseCount?: number;
+  lifetimeRevenue?: number;
+}
+
+/** One row of the branch comparison. */
+export interface FilialStatsRow {
+  _id: string;
+  name: string;
+  code: string;
+  isActive: boolean;
+  revenue: number;
+  purchases: number;
+  avgPurchase: number;
+  bonusIssued: number;
+  bonusRedeemed: number;
+  newClients: number;
+  warranties: number;
+  staffCount: number;
+  lifetimeIssued: number;
+  lifetimeRedeemed: number;
+  /** Bonus it issued that customers have not spent yet — context, not a bill. */
+  netPosition: number;
+  /** Redemptions it would have absorbed in proportion to what it issued. */
+  fairShareOfRedemptions: number;
+  /** Positive: the other stores owe it. Negative: it owes them. Sums to zero. */
+  settlement: number;
+}
+
+export interface StaffStatsRow {
+  _id: string;
+  name: string;
+  role: string;
+  filialId: string | null;
+  filialName: string | null;
+  purchases: number;
+  revenue: number;
+  bonusIssued: number;
+  redemptions: number;
+  redeemedAmount: number;
+  adjustments: number;
+  adjustedAmount: number;
+  warranties: number;
+}
+
 export interface ClientRef {
   _id: string;
   firstName: string;
@@ -7,6 +66,8 @@ export interface ClientRef {
 
 export interface Client extends ClientRef {
   birthYear: number | null;
+  /** Where they registered. Their bonus wallet works at every filial. */
+  homeFilial: FilialRef | null;
   source: 'instagram' | 'referral' | 'walk_in' | 'other';
   referredBy: ClientRef | null;
   referralCode: string;
@@ -24,6 +85,8 @@ export interface Client extends ClientRef {
 export interface Purchase {
   _id: string;
   client: ClientRef;
+  /** The store that made the sale. */
+  filial: FilialRef | string | null;
   productName: string;
   amount: number;
   purchasedAt: string;
@@ -49,6 +112,8 @@ export type LedgerType =
 export interface LedgerEntry {
   _id: string;
   client: ClientRef | string;
+  /** The store responsible: where it was earned, or where it was spent. */
+  filial: FilialRef | string | null;
   amount: number;
   type: LedgerType;
   description: string;
@@ -103,6 +168,7 @@ export interface WarrantyClaim {
 export interface Warranty {
   _id: string;
   number: string;
+  filial: FilialRef | string | null;
   purchase: string | { _id: string; productName: string; amount: number; purchasedAt: string };
   client: ClientRef | string;
   productName: string;
@@ -160,6 +226,8 @@ export interface SmsMessage {
 
 export interface StatsOverview {
   range: { days: number; since: string };
+  /** Null when the figures cover every filial. */
+  filialId: string | null;
   totals: {
     clients: number;
     activeClients: number;
@@ -171,6 +239,8 @@ export interface StatsOverview {
     bonusIssued: number;
     bonusRedeemed: number;
     bonusLiability: number;
+    /** When scoped to one filial, bonusLiability is that store's net position. */
+    liabilityIsNetPosition: boolean;
     avgPurchase: number;
   };
   series: { date: string; revenue: number; purchases: number; bonusIssued: number; bonusRedeemed: number }[];
@@ -183,7 +253,8 @@ export interface StaffUser {
   _id: string;
   name: string;
   email: string;
-  role: 'owner' | 'admin' | 'staff';
+  role: 'owner' | 'admin' | 'manager' | 'staff';
+  filial: FilialRef | null;
   isActive: boolean;
   lastLoginAt: string | null;
   createdAt: string;

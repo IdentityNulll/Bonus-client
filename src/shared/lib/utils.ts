@@ -24,6 +24,7 @@ export const LEDGER_LABELS: Record<string, string> = {
 export const ROLE_LABELS: Record<string, string> = {
   owner: 'Ega',
   admin: 'Administrator',
+  manager: 'Filial menejeri',
   staff: 'Kassir',
   client: 'Mijoz',
 };
