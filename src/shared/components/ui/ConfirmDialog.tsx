@@ -65,7 +65,7 @@ export function useConfirm() {
         <span
           className={`grid size-10 shrink-0 place-items-center rounded-xl ${
             state.tone === 'danger'
-              ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+              ? 'bg-rose-500/12 text-rose-700 dark:text-rose-400'
               : 'bg-brand-500/12 text-brand-600 dark:text-brand-300'
           }`}
         >

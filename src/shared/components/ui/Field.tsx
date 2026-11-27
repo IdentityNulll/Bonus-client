@@ -16,7 +16,7 @@ export function FieldWrap({ label, hint, error, className, children }: WrapProps
       {label && <span className="label">{label}</span>}
       {children}
       {error ? (
-        <span className="mt-1.5 block text-xs text-rose-600 dark:text-rose-400">{error}</span>
+        <span className="mt-1.5 block text-xs text-rose-700 dark:text-rose-400">{error}</span>
       ) : hint ? (
         <span className="mt-1.5 block text-xs text-ink-500 dark:text-ink-400">{hint}</span>
       ) : null}

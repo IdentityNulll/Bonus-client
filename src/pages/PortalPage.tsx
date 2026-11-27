@@ -283,7 +283,7 @@ export function PortalPage() {
                     </div>
                     <div className="text-right">
                       <p className="tnum text-sm font-semibold">{money(p.amount, currency)}</p>
-                      <p className="tnum text-xs text-emerald-600 dark:text-emerald-400">
+                      <p className="tnum text-xs text-emerald-700 dark:text-emerald-400">
                         +{money(p.clientCashback, currency)} bonus
                       </p>
                     </div>
@@ -308,8 +308,8 @@ export function PortalPage() {
                     <span
                       className={`grid size-9 shrink-0 place-items-center rounded-xl ${
                         l.amount > 0
-                          ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                          ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
+                          : 'bg-rose-500/12 text-rose-700 dark:text-rose-400'
                       }`}
                     >
                       {l.amount > 0 ? <ArrowUpRight className="size-4" /> : <ArrowDownLeft className="size-4" />}
@@ -321,7 +321,7 @@ export function PortalPage() {
                     <div className="text-right">
                       <p
                         className={`tnum text-sm font-semibold ${
-                          l.amount > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                          l.amount > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
                         }`}
                       >
                         {l.amount > 0 ? '+' : '−'}

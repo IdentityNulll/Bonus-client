@@ -93,7 +93,7 @@ export function CheckPage() {
               <span
                 className={`grid size-10 shrink-0 place-items-center rounded-xl ${
                   w.status === 'active' && !w.isExpired
-                    ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400'
                     : 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
                 }`}
               >

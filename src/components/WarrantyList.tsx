@@ -151,9 +151,9 @@ export function WarrantyList({ allowClaims }: { allowClaims: boolean }) {
                       >
                         <span className="mt-0.5 shrink-0">
                           {c.status === 'resolved' ? (
-                            <CheckCircle2 className="size-4 text-emerald-500" />
+                            <CheckCircle2 className="size-4 text-emerald-700" />
                           ) : c.status === 'rejected' ? (
-                            <XCircle className="size-4 text-rose-500" />
+                            <XCircle className="size-4 text-rose-700" />
                           ) : (
                             <Clock className="size-4 text-amber-500" />
                           )}
