@@ -1,12 +1,61 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import path from 'node:path';
 
 const root = import.meta.dirname;
 
+const apiProxy = {
+  '/api': { target: process.env.VITE_API_PROXY ?? 'http://localhost:4000', changeOrigin: true },
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon-32.png'],
+      manifest: {
+        name: 'Bonus — mening bonuslarim',
+        // Home screens truncate at roughly 12 characters.
+        short_name: 'Bonus',
+        description: 'Bonus balansi, xaridlar tarixi va raqamli kafolat varaqalari.',
+        lang: 'uz',
+        dir: 'ltr',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#f7f8fa',
+        theme_color: '#3d5af1',
+        categories: ['shopping', 'finance'],
+        icons: [
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          // Android crops these to its own shape, so the glyph sits in the safe zone.
+          { src: '/icons/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+          { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,woff2}'],
+        // The shell is cached so the app opens offline; data never is, because a
+        // stale bonus balance is worse than an honest "no connection" message.
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
+        runtimeCaching: [
+          {
+            urlPattern: /\/icons\/.*\.png$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'icons', expiration: { maxEntries: 12 } },
+          },
+        ],
+      },
+      devOptions: { enabled: false },
+    }),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(root, './src'),
@@ -15,9 +64,13 @@ export default defineConfig({
   },
   server: {
     port: 5174,
-    proxy: {
-      '/api': { target: process.env.VITE_API_PROXY ?? 'http://localhost:4000', changeOrigin: true },
-    },
+    proxy: apiProxy,
+  },
+  // `vite preview` does not inherit server.proxy, and previewing the built app
+  // is the only way to exercise the service worker, which is disabled in dev.
+  preview: {
+    port: 4178,
+    proxy: apiProxy,
   },
   build: {
     rollupOptions: {

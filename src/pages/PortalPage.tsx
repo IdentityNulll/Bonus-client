@@ -20,6 +20,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useChangePin, usePortal } from '@/api/hooks';
+import { InstallPrompt } from '@/components/InstallPrompt';
 import { WarrantyList } from '@/components/WarrantyList';
 import { useAuth } from '@shared/store/auth';
 import { useTheme } from '@shared/hooks/useTheme';
@@ -179,6 +180,8 @@ export function PortalPage() {
 
         {tab === 'home' && (
           <div className="animate-fade-up space-y-4">
+            {/* Hides itself once installed, or once dismissed. */}
+            <InstallPrompt />
             <div className="grid grid-cols-2 gap-3">
               {[
                 { label: 'Xaridlar', value: num(stats.purchaseCount), sub: money(stats.totalSpent, currency), icon: ShoppingBag },

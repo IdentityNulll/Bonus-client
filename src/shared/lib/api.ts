@@ -43,7 +43,12 @@ interface ApiErrorBody {
 export function errorMessage(error: unknown, fallback = 'Nimadir xato ketdi'): string {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
     const body = error.response?.data?.error;
-    if (body?.details?.length) return body.details.map((d) => d.message).join(', ');
+    // The 500 handler sends `details` as a stack-trace string outside
+    // production. A string passes the length check and then throws on .map,
+    // which crashed the whole error path instead of showing the message.
+    if (Array.isArray(body?.details) && body.details.length) {
+      return body.details.map((d) => d.message).join(', ');
+    }
     if (body?.message) return body.message;
     if (error.code === 'ERR_NETWORK') return 'Server bilan aloqa yo‘q. Backend ishga tushganini tekshiring';
   }

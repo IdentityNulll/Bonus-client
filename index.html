@@ -3,9 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0b0d12" />
+    <!-- Matches the manifest in light mode and the page background in dark, so
+         the status bar never sits on a colour the page does not use. -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#3d5af1" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1014" />
     <title>Bonus · Mening bonuslarim</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E" />
+    <meta name="description" content="Bonus balansi, xaridlar tarixi va raqamli kafolat varaqalari." />
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+
+    <!-- iOS ignores the web manifest, so the home-screen name, icon and status
+         bar have to be declared separately here. -->
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Bonus" />
     <script>
       (() => {
         const saved = localStorage.getItem('bonus.theme');
