@@ -30,7 +30,7 @@ export function CardHeader({
     <header className={cn('mb-4 flex items-start justify-between gap-3', className)}>
       <div className="flex items-start gap-3">
         {icon && (
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-300">
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-500/15 text-brand-700 ring-1 ring-brand-500/25 dark:bg-brand-500/18 dark:text-brand-400">
             {icon}
           </span>
         )}

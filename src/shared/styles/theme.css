@@ -6,35 +6,48 @@
 @theme {
   --font-sans: 'Inter var', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --color-brand-50: oklch(0.971 0.014 254);
-  --color-brand-100: oklch(0.94 0.033 255);
-  --color-brand-200: oklch(0.885 0.062 255);
-  --color-brand-300: oklch(0.809 0.105 252);
-  --color-brand-400: oklch(0.707 0.165 254);
-  --color-brand-500: oklch(0.623 0.214 259);
-  --color-brand-600: oklch(0.546 0.245 262);
-  --color-brand-700: oklch(0.488 0.243 264);
-  --color-brand-800: oklch(0.424 0.199 265);
-  --color-brand-900: oklch(0.379 0.146 265);
+  /* ZERO MAX yellow. #FECE0A is sampled from the logo and sits at 500.
+     Yellow is a *surface* colour: as text it only clears AA on dark
+     backgrounds, so on light ones it fills a shape and the text goes black —
+     which is how the logo's call-centre pill works. */
+  --color-brand-50: #fffbeb;
+  --color-brand-100: #fff4c7;
+  --color-brand-200: #ffe98f;
+  --color-brand-300: #ffdd4f;
+  --color-brand-400: #fed61f;
+  --color-brand-500: #fece0a;
+  --color-brand-600: #e0b300;
+  --color-brand-700: #b88e00;
+  --color-brand-800: #8a6a00;
+  --color-brand-900: #5c4700;
 
-  --color-ink-50: oklch(0.985 0.002 250);
-  --color-ink-100: oklch(0.967 0.003 250);
-  --color-ink-200: oklch(0.925 0.005 250);
-  --color-ink-300: oklch(0.869 0.007 250);
-  --color-ink-400: oklch(0.704 0.012 250);
-  --color-ink-500: oklch(0.556 0.015 250);
-  --color-ink-600: oklch(0.44 0.016 250);
-  --color-ink-700: oklch(0.364 0.016 252);
-  --color-ink-800: oklch(0.262 0.016 254);
-  --color-ink-900: oklch(0.196 0.016 256);
-  --color-ink-950: oklch(0.145 0.015 258);
+  /* Warm-neutral greys rather than blue-greys, so the black sits with the
+     yellow instead of fighting it. */
+  --color-ink-50: #fafaf9;
+  --color-ink-100: #f5f5f4;
+  --color-ink-200: #e7e5e4;
+  --color-ink-300: #d6d3d1;
+  --color-ink-400: #a8a29e;
+  --color-ink-500: #78716c;
+  --color-ink-600: #57534e;
+  --color-ink-700: #3f3c3a;
+  --color-ink-800: #262423;
+  --color-ink-900: #161514;
+  --color-ink-950: #0a0a09;
 
   --radius-xl2: 1.125rem;
-  --shadow-soft: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px -8px rgb(16 24 40 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(16 24 40 / 0.05), 0 18px 40px -12px rgb(16 24 40 / 0.22);
+  --shadow-soft: 0 1px 2px rgb(10 10 9 / 0.05), 0 8px 24px -8px rgb(10 10 9 / 0.14);
+  --shadow-lift: 0 2px 4px rgb(10 10 9 / 0.06), 0 18px 40px -12px rgb(10 10 9 / 0.26);
+  /* The brand glow, used behind the balance and under primary buttons. */
+  --shadow-glow: 0 0 0 1px rgb(254 206 10 / 0.18), 0 10px 40px -12px rgb(254 206 10 / 0.45);
 
-  --animate-fade-up: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-sweep: sweep 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  --animate-aurora: aurora 14s ease-in-out infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-marquee: marquee 22s linear infinite;
 }
 
 @keyframes fade-up {
@@ -54,6 +67,65 @@
   }
   to {
     background-position: 200% 0;
+  }
+}
+
+/* A light bar travelling across a surface — used on the referral code so the
+   one thing we want customers to share keeps catching the eye. */
+@keyframes sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  60%,
+  100% {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+
+/* Slow drifting glow behind the balance. Animating only transform and opacity
+   keeps it off the layout and paint path. */
+@keyframes aurora {
+  0%,
+  100% {
+    transform: translate3d(-8%, -6%, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(8%, 6%, 0) scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
   }
 }
 
@@ -87,8 +159,8 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background-image: radial-gradient(circle at 15% 0%, oklch(0.623 0.214 259 / 0.09), transparent 42%),
-      radial-gradient(circle at 92% 8%, oklch(0.72 0.17 300 / 0.08), transparent 38%);
+    background-image: radial-gradient(circle at 12% -4%, rgb(254 206 10 / 0.14), transparent 46%),
+      radial-gradient(circle at 96% 6%, rgb(254 206 10 / 0.08), transparent 40%);
   }
 
   * {
@@ -102,7 +174,8 @@
 
   ::selection {
     background: var(--color-brand-500);
-    color: white;
+    /* Yellow is too light for white text — the logo pairs it with black. */
+    color: var(--color-ink-950);
   }
 
   /* ---------------------------------------------------------------------
@@ -162,7 +235,7 @@
   input:-webkit-autofill:focus {
     -webkit-text-fill-color: var(--color-ink-900);
     -webkit-box-shadow: 0 0 0 100vw #fff inset;
-    caret-color: var(--color-ink-900);
+    caret-color: var(--color-brand-600);
     transition: background-color 9999s;
   }
 
@@ -171,13 +244,14 @@
   .dark input:-webkit-autofill:focus {
     -webkit-text-fill-color: var(--color-ink-100);
     -webkit-box-shadow: 0 0 0 100vw var(--color-ink-900) inset;
-    caret-color: var(--color-ink-100);
+    caret-color: var(--color-brand-500);
   }
 
   /* One focus ring for everything that doesn't define its own. */
   :where(a, button, select, input, textarea, [tabindex]):focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 2px;
+    border-radius: 0.5rem;
   }
 
   /* Webkit scrollbars (scrollbar-width above only covers Firefox). */
@@ -219,6 +293,53 @@
   .card {
     @apply rounded-xl2 border border-ink-200/80 bg-white shadow-soft;
     @apply dark:border-white/8 dark:bg-ink-900/70 dark:backdrop-blur-xl;
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+
+  /* Cards that respond to touch. Only transform and shadow move, so a press
+     costs no layout work. */
+  .card-interactive {
+    @apply cursor-pointer;
+  }
+
+  .card-interactive:hover {
+    @apply border-brand-500/45;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .card-interactive:active {
+    transform: translateY(0) scale(0.995);
+  }
+
+  /* The hero surface: black in both themes, because the balance is the one
+     thing that should look the same everywhere. */
+  .card-hero {
+    @apply relative overflow-hidden rounded-[1.6rem] bg-ink-950 text-white;
+    @apply border border-white/8;
+  }
+
+  /* Yellow fill, black text — the logo's call-centre pill. */
+  .pill-brand {
+    @apply bg-brand-500 text-ink-950;
+  }
+
+  /* A travelling highlight. The element needs position:relative. */
+  .sweep::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    width: 40%;
+    animation: var(--animate-sweep);
+  }
+
+  .dark .sweep::after {
+    background: linear-gradient(90deg, transparent, rgb(254 206 10 / 0.22), transparent);
   }
 
   .label {
@@ -243,6 +364,26 @@
 
   .tnum {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Big figures: tabular so digits do not jump while a value counts up. */
+  .figure {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+}
+
+/* Everything above is decoration. Anyone who has asked their device to calm
+   motion down gets the layout without the movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

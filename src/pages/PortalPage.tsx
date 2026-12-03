@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useChangePin, usePortal } from '@/api/hooks';
 import { InstallPrompt } from '@/components/InstallPrompt';
+import { useCountUp } from '@shared/hooks/useCountUp';
 import { WarrantyList } from '@/components/WarrantyList';
 import { useAuth } from '@shared/store/auth';
 import { useTheme } from '@shared/hooks/useTheme';
@@ -42,6 +43,12 @@ const TABS: { key: Tab; label: string; icon: typeof Gift; needsWarranty?: boolea
   { key: 'friends', label: 'Do‘stlar', icon: Users },
 ];
 
+/** Each card rises a little as it arrives. */
+const reveal = {
+  hidden: { opacity: 0, y: 14 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const } },
+};
+
 export function PortalPage() {
   const { logout } = useAuth();
   const { dark, toggle } = useTheme();
@@ -49,6 +56,7 @@ export function PortalPage() {
   const changePin = useChangePin();
 
   const [tab, setTab] = useState<Tab>('home');
+  const animatedBalance = useCountUp(data?.balance ?? 0);
   const [pinOpen, setPinOpen] = useState(false);
   const [pins, setPins] = useState({ currentPin: '', newPin: '', repeat: '' });
 
@@ -62,7 +70,7 @@ export function PortalPage() {
     );
   }
 
-  const { profile, balance, stats, purchases, ledger, friends, rules } = data;
+  const { profile, stats, purchases, ledger, friends, rules } = data;
   const currency = rules.currency;
   const tabs = TABS.filter((t) => !t.needsWarranty || rules.warrantyEnabled);
 
@@ -101,7 +109,8 @@ export function PortalPage() {
       {/* Header */}
       <header className="sticky top-0 z-20 border-b border-ink-200/70 bg-ink-50/85 backdrop-blur-xl dark:border-white/8 dark:bg-ink-950/80">
         <div className="mx-auto flex max-w-md items-center gap-3 px-4 py-3">
-          <span className="grid size-9 place-items-center rounded-xl bg-linear-to-br from-brand-500 to-violet-500 text-white">
+          {/* The mark: yellow fill, black glyph, like the logo's pill. */}
+          <span className="grid size-9 place-items-center rounded-xl pill-brand shadow-glow">
             <BadgePercent className="size-5" />
           </span>
           <div className="min-w-0 flex-1 leading-tight">
@@ -128,31 +137,52 @@ export function PortalPage() {
       <main className="mx-auto max-w-md space-y-4 p-4">
         {/* Balance card — always visible */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-xl2 bg-ink-950 p-5 text-white shadow-lift"
+          initial={{ opacity: 0, y: 14, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="card-hero p-5 shadow-lift"
         >
+          {/* Two drifting yellow blooms. Only transform and opacity animate, so
+              this never touches layout. */}
           <div
-            className="pointer-events-none absolute inset-0"
+            className="animate-aurora pointer-events-none absolute -left-16 -top-20 size-64 rounded-full blur-3xl"
+            style={{ background: 'radial-gradient(circle, rgb(254 206 10 / 0.55), transparent 70%)' }}
+          />
+          <div
+            className="animate-aurora pointer-events-none absolute -bottom-24 -right-10 size-56 rounded-full blur-3xl"
+            style={{ background: 'radial-gradient(circle, rgb(254 206 10 / 0.3), transparent 70%)', animationDelay: '-7s' }}
+          />
+          {/* Diagonal brand stripes, barely there — the logo's energy without the noise. */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
             style={{
-              background:
-                'radial-gradient(circle at 15% 10%, oklch(0.55 0.24 262 / 0.6), transparent 55%), radial-gradient(circle at 85% 85%, oklch(0.6 0.2 310 / 0.5), transparent 50%)',
+              backgroundImage:
+                'repeating-linear-gradient(115deg, #fece0a 0 2px, transparent 2px 14px)',
             }}
           />
+
           <div className="relative">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs text-white/60">Salom, {profile.firstName}!</p>
-                <p className="mt-0.5 text-[11px] text-white/45">Bonus balansingiz</p>
+                <p className="text-xs font-medium text-white/70">Salom, {profile.firstName}!</p>
+                <p className="mt-0.5 text-[11px] uppercase tracking-[0.14em] text-brand-500">
+                  Bonus balansingiz
+                </p>
               </div>
-              <span className="grid size-10 place-items-center rounded-xl bg-white/12 backdrop-blur">
-                <Gift className="size-5" />
+              <span className="relative grid size-11 place-items-center rounded-2xl pill-brand">
+                {/* Expanding ring, so the mark reads as alive rather than printed. */}
+                <span className="animate-pulse-ring absolute inset-0 rounded-2xl bg-brand-500/60" />
+                <Gift className="relative size-5" />
               </span>
             </div>
-            <p className="tnum mt-3 text-4xl font-semibold tracking-[-0.03em]">{money(balance, currency)}</p>
-            <div className="mt-4 flex gap-4 text-[11px] text-white/60">
-              <span>Jami olingan: {money(stats.earned, currency)}</span>
-              <span>Ishlatilgan: {money(stats.spent, currency)}</span>
+
+            <p className="figure mt-3 text-[2.6rem] leading-none text-white">
+              {money(animatedBalance, currency)}
+            </p>
+
+            <div className="mt-5 flex gap-2">
+              <HeroStat label="Jami olingan" value={money(stats.earned, currency)} />
+              <HeroStat label="Ishlatilgan" value={money(stats.spent, currency)} />
             </div>
           </div>
         </motion.div>
@@ -166,46 +196,70 @@ export function PortalPage() {
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`flex flex-col items-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-medium transition ${
-                tab === key
-                  ? 'bg-white text-ink-900 shadow-soft dark:bg-ink-800 dark:text-white'
-                  : 'text-ink-500 dark:text-ink-400'
+              className={`relative flex flex-col items-center gap-1 rounded-lg px-1.5 py-2 text-[11px] font-medium transition-colors ${
+                tab === key ? 'text-ink-950' : 'text-ink-500 dark:text-ink-400'
               }`}
             >
-              <Icon className="size-4" />
-              {label}
+              {/* One shared element slides between tabs instead of each tab
+                  fading its own background in and out. */}
+              {tab === key && (
+                <motion.span
+                  layoutId="tab-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  className="absolute inset-0 rounded-lg bg-brand-500 shadow-soft"
+                />
+              )}
+              <Icon className="relative size-4" />
+              <span className="relative">{label}</span>
             </button>
           ))}
         </div>
 
         {tab === 'home' && (
-          <div className="animate-fade-up space-y-4">
+          <motion.div
+            className="space-y-4"
+            initial="hidden"
+            animate="shown"
+            // Children arrive one after another rather than all at once, which
+            // is what makes the screen feel assembled instead of dumped.
+            variants={{ shown: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } } }}
+          >
             {/* Hides itself once installed, or once dismissed. */}
-            <InstallPrompt />
-            <div className="grid grid-cols-2 gap-3">
+            <motion.div variants={reveal}>
+              <InstallPrompt />
+            </motion.div>
+            <motion.div variants={reveal} className="grid grid-cols-2 gap-3">
               {[
                 { label: 'Xaridlar', value: num(stats.purchaseCount), sub: money(stats.totalSpent, currency), icon: ShoppingBag },
                 { label: 'Do‘stlar', value: num(stats.friendCount), sub: `${money(stats.friendEarnings, currency)} bonus`, icon: Users },
               ].map((s) => (
-                <Card key={s.label} className="p-4">
-                  <s.icon className="size-4 text-brand-500" />
-                  <p className="tnum mt-2 text-xl font-semibold">{s.value}</p>
-                  <p className="text-xs text-ink-500 dark:text-ink-400">{s.label}</p>
-                  <p className="tnum mt-1 text-[11px] text-ink-400">{s.sub}</p>
-                </Card>
+                <motion.div key={s.label} variants={reveal}>
+                  <Card className="card-interactive h-full p-4">
+                    <span className="grid size-8 place-items-center rounded-lg pill-brand">
+                      <s.icon className="size-4" />
+                    </span>
+                    <p className="figure mt-2.5 text-2xl">{s.value}</p>
+                    <p className="text-xs text-ink-500 dark:text-ink-400">{s.label}</p>
+                    <p className="tnum mt-1 text-[11px] text-ink-400">{s.sub}</p>
+                  </Card>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
 
             {/* Referral code */}
             {rules.referralEnabled && (
-              <Card className="bg-linear-to-br from-violet-500/10 to-brand-500/10">
+              <motion.div variants={reveal}>
+              <Card className="relative overflow-hidden border-brand-500/25 bg-linear-to-br from-brand-500/12 via-transparent to-brand-500/5">
                 <CardHeader
                   title="Do‘stingizni taklif qiling"
                   subtitle={`Do‘stingiz xaridining ${((rules.totalCashbackPct * (100 - rules.referralClientSharePct)) / 100).toFixed(1)}% i sizga bonus bo‘lib qaytadi`}
                   icon={<Share2 className="size-4.5" />}
                 />
                 <div className="flex items-center gap-2">
-                  <p className="tnum flex-1 rounded-xl bg-white/70 py-3 text-center text-2xl font-semibold tracking-[0.25em] dark:bg-white/8">
+                  {/* Yellow fill, black code — the logo's pill. The travelling
+                      highlight keeps the one shareable thing on the page from
+                      reading as static text. */}
+                  <p className="tnum sweep relative flex-1 overflow-hidden rounded-xl pill-brand py-3 text-center text-2xl font-extrabold tracking-[0.25em]">
                     {profile.referralCode}
                   </p>
                   <Button
@@ -224,9 +278,11 @@ export function PortalPage() {
                   Do‘stga yuborish
                 </Button>
               </Card>
+              </motion.div>
             )}
 
             {/* How it works */}
+            <motion.div variants={reveal}>
             <Card>
               <CardHeader title="Qanday ishlaydi" icon={<TrendingUp className="size-4.5" />} />
               <ul className="space-y-3 text-sm">
@@ -238,7 +294,7 @@ export function PortalPage() {
                     : 'Bonus faqat o‘z xaridlaringizdan hisoblanadi.',
                 ].map((text, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-500/12 text-[11px] font-semibold text-brand-600 dark:text-brand-300">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full pill-brand text-[11px] font-bold">
                       {i + 1}
                     </span>
                     <span className="text-ink-600 dark:text-ink-300">{text}</span>
@@ -246,8 +302,10 @@ export function PortalPage() {
                 ))}
               </ul>
             </Card>
+            </motion.div>
 
             {/* Profile */}
+            <motion.div variants={reveal}>
             <Card>
               <CardHeader title="Mening ma’lumotlarim" icon={<UserRound className="size-4.5" />} />
               <dl className="space-y-2.5 text-sm">
@@ -268,7 +326,8 @@ export function PortalPage() {
                 PIN kodni o‘zgartirish
               </Button>
             </Card>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
 
         {tab === 'purchases' && (
@@ -409,6 +468,16 @@ export function PortalPage() {
           ))}
         </form>
       </Modal>
+    </div>
+  );
+}
+
+/** One figure under the balance, on its own faint panel. */
+function HeroStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex-1 rounded-xl border border-white/8 bg-white/5 px-3 py-2">
+      <p className="text-[10px] uppercase tracking-[0.12em] text-white/45">{label}</p>
+      <p className="tnum mt-0.5 text-[13px] font-semibold text-white">{value}</p>
     </div>
   );
 }

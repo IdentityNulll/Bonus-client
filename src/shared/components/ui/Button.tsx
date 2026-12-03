@@ -6,8 +6,11 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success';
 type Size = 'sm' | 'md' | 'lg' | 'icon';
 
 const variants: Record<Variant, string> = {
+  // Black on yellow, never white: white on #fece0a is about 1.4:1 and
+  // effectively unreadable. The press lifts and settles rather than just
+  // swapping colour.
   primary:
-    'bg-brand-600 text-white shadow-soft hover:bg-brand-500 active:bg-brand-700 focus-visible:ring-brand-500/40',
+    'bg-brand-500 text-ink-950 font-semibold shadow-soft hover:bg-brand-400 hover:shadow-glow active:bg-brand-600 active:scale-[0.985] focus-visible:ring-brand-500/50',
   secondary:
     'border border-ink-200 bg-white text-ink-800 hover:bg-ink-50 focus-visible:ring-ink-400/30 dark:border-white/10 dark:bg-white/5 dark:text-ink-100 dark:hover:bg-white/10',
   ghost:
