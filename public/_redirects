@@ -1,0 +1,4 @@
+# Single-page app: /check (public warranty lookup) must survive a direct visit
+# or refresh. Mirrors netlify.toml so a manual drag-and-drop deploy of dist/
+# keeps working too.
+/*  /index.html  200
