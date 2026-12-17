@@ -7,6 +7,7 @@ import { Button } from '@shared/components/ui/Button';
 import { Input } from '@shared/components/ui/Field';
 import { errorMessage } from '@shared/lib/api';
 import { useTheme } from '@shared/hooks/useTheme';
+import { InstallButton } from '@/components/InstallButton';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -109,6 +110,13 @@ export function LoginPage() {
             Bonuslarimni ko‘rish
           </Button>
         </form>
+
+        {/* Offered before signing in too: a customer who installs now gets the
+            app on their home screen instead of hunting for the link later.
+            Renders nothing once installed, or where there is no install path. */}
+        <div className="mt-4">
+          <InstallButton variant="full" />
+        </div>
 
         <ul className="mt-5 space-y-2.5 px-1 text-xs text-ink-500 dark:text-ink-400">
           <li className="flex items-start gap-2">

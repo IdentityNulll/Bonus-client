@@ -19,13 +19,21 @@ import sys
 
 from PIL import Image, ImageDraw
 
-BRAND = (61, 90, 241)  # matches Palette.primary on iOS and LightPrimary on Android
+BRAND = (254, 206, 10)  # ZERO MAX yellow, #FECE0A — the logo's fill
+INK = (10, 10, 9)        # #0A0A09, the glyph colour, same as the in-app pill
 WHITE = (255, 255, 255)
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public', 'icons')
 
 
 def draw_glyph(size, pad_ratio, rounded):
-    """The fallback mark: a wrapped gift, drawn to scale."""
+    """
+    The fallback mark: a black percent sign on ZERO MAX yellow — the same
+    yellow-fill / black-glyph pairing the app uses for its header pill.
+
+    The percent is drawn from primitives rather than set in a font, so it stays
+    identical at 32px and 512px and does not depend on what fonts the machine
+    generating the icons happens to have.
+    """
     s = size
     img = Image.new('RGBA', (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -35,22 +43,29 @@ def draw_glyph(size, pad_ratio, rounded):
         d.rectangle([0, 0, s - 1, s - 1], fill=BRAND)
 
     pad = int(s * pad_ratio)
-    x0, y0, x1, y1 = pad, pad, s - pad, s - pad
-    w, h = x1 - x0, y1 - y0
-    lid_h = int(h * 0.20)
+    x0, y0 = pad, pad
+    box = s - 2 * pad
 
-    d.rounded_rectangle([x0, y0 + int(h * 0.14), x1, y0 + lid_h + int(h * 0.14)],
-                        radius=max(2, int(h * 0.05)), fill=WHITE)
-    d.rounded_rectangle([x0 + int(w * 0.06), y0 + lid_h + int(h * 0.16),
-                         x1 - int(w * 0.06), y1],
-                        radius=max(2, int(h * 0.05)), fill=WHITE)
-    rib = max(2, int(w * 0.10))
-    cx = (x0 + x1) // 2
-    d.rectangle([cx - rib // 2, y0 + int(h * 0.14), cx + rib // 2, y1], fill=BRAND)
-    bow = int(w * 0.16)
-    by = y0 + int(h * 0.14)
-    d.ellipse([cx - bow - rib // 2, by - bow, cx - rib // 2, by + int(bow * 0.3)], fill=WHITE)
-    d.ellipse([cx + rib // 2, by - bow, cx + bow + rib // 2, by + int(bow * 0.3)], fill=WHITE)
+    # Proportions of the percent: two rings on a diagonal bar.
+    ring = box * 0.34          # outer diameter of each ring
+    stroke = max(2, box * 0.11)
+    bar = max(2, box * 0.105)
+
+    # The diagonal, drawn first so the rings sit cleanly at its ends.
+    d.line(
+        [x0 + box * 0.80, y0 + box * 0.16, x0 + box * 0.20, y0 + box * 0.84],
+        fill=INK, width=int(round(bar)),
+    )
+
+    def ring_at(cx, cy):
+        r = ring / 2
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=INK)
+        inner = r - stroke
+        if inner > 0:
+            d.ellipse([cx - inner, cy - inner, cx + inner, cy + inner], fill=BRAND)
+
+    ring_at(x0 + box * 0.235, y0 + box * 0.235)
+    ring_at(x0 + box * 0.765, y0 + box * 0.765)
     return img
 
 

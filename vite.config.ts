@@ -16,11 +16,16 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // The auto-injected registerSW.js only calls register() — it never
+      // reloads an open page when a new build lands, so a customer could sit
+      // on a stale bundle indefinitely. main.tsx registers via
+      // `virtual:pwa-register` instead, which reloads on takeover.
+      injectRegister: null,
       includeAssets: ['icons/apple-touch-icon.png', 'icons/favicon-32.png'],
       manifest: {
-        name: 'Bonus — mening bonuslarim',
+        name: 'ZERO MAX — mening bonuslarim',
         // Home screens truncate at roughly 12 characters.
-        short_name: 'Bonus',
+        short_name: 'ZERO MAX',
         description: 'Bonus balansi, xaridlar tarixi va raqamli kafolat varaqalari.',
         lang: 'uz',
         dir: 'ltr',
@@ -28,8 +33,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#f7f8fa',
-        theme_color: '#3d5af1',
+        background_color: '#0a0a09',
+        theme_color: '#0a0a09',
         categories: ['shopping', 'finance'],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

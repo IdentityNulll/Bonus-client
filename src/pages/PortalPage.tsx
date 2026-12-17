@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useChangePin, usePortal } from '@/api/hooks';
 import { InstallPrompt } from '@/components/InstallPrompt';
+import { InstallButton } from '@/components/InstallButton';
 import { useCountUp } from '@shared/hooks/useCountUp';
 import { WarrantyList } from '@/components/WarrantyList';
 import { useAuth } from '@shared/store/auth';
@@ -117,6 +118,9 @@ export function PortalPage() {
             <p className="truncate text-sm font-semibold">{rules.businessName}</p>
             <p className="text-[11px] text-ink-500 dark:text-ink-400">bonus ilovasi</p>
           </div>
+          {/* Always reachable, not just on the home tab. Hides itself once
+              the app is installed. */}
+          <InstallButton />
           <button
             onClick={toggle}
             aria-label="Mavzu"
