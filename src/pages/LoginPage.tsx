@@ -38,7 +38,7 @@ export function LoginPage() {
       >
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-10 place-items-center rounded-xl bg-linear-to-br from-brand-500 to-violet-500 text-white shadow-soft">
+            <span className="grid size-10 place-items-center rounded-xl pill-brand shadow-glow">
               <BadgePercent className="size-5" />
             </span>
             <div className="leading-tight">
@@ -55,13 +55,18 @@ export function LoginPage() {
         </div>
 
         {/* Hero */}
-        <div className="relative mb-5 overflow-hidden rounded-xl2 bg-ink-950 p-5 text-white shadow-lift">
+        <div className="card-hero mb-5 p-5 shadow-lift">
           <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 15% 10%, oklch(0.55 0.24 262 / 0.6), transparent 55%), radial-gradient(circle at 85% 90%, oklch(0.6 0.2 310 / 0.5), transparent 50%)',
-            }}
+            className="animate-aurora pointer-events-none absolute -left-14 -top-16 size-56 rounded-full blur-3xl"
+            style={{ background: 'radial-gradient(circle, rgb(254 206 10 / 0.5), transparent 70%)' }}
+          />
+          <div
+            className="animate-aurora pointer-events-none absolute -bottom-20 -right-8 size-48 rounded-full blur-3xl"
+            style={{ background: 'radial-gradient(circle, rgb(254 206 10 / 0.28), transparent 70%)', animationDelay: '-7s' }}
+          />
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+            style={{ backgroundImage: 'repeating-linear-gradient(115deg, #fece0a 0 2px, transparent 2px 14px)' }}
           />
           <div className="relative">
             <Sparkles className="size-5 text-brand-300" />
