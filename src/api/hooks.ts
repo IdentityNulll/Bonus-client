@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api } from '@shared/lib/api';
+import { api, TOKEN_KEY } from '@shared/lib/api';
 import type { ClientPortalData, PublicWarranty, Warranty } from '@shared/api/types';
 
 /**
@@ -17,7 +17,14 @@ export const usePortal = () =>
 export function useChangePin() {
   return useMutation({
     mutationFn: async (body: { currentPin: string; newPin: string }) =>
-      (await api.post('/auth/client/change-pin', body)).data,
+      (await api.post<{ ok: true; token: string }>('/auth/client/change-pin', body)).data,
+    onSuccess: (data) => {
+      // Changing the PIN signs out every device, this one included. The server
+      // hands back a replacement so the person who just did it stays where they
+      // are; without storing it the next request would 401 and bounce them to
+      // the login screen holding a PIN they set ten seconds ago.
+      if (data?.token) localStorage.setItem(TOKEN_KEY, data.token);
+    },
   });
 }
 
